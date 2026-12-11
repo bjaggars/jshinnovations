@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/fax/">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JSH Fax</title>
+<meta name="theme-color" content="#111b38">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="JSH Fax">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+@font-face{font-family:"Instrument Serif";src:url(fonts/instrument-serif-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Instrument Sans";src:url(fonts/instrument-sans-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Instrument Sans";src:url(fonts/instrument-sans-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Instrument Sans";src:url(fonts/instrument-sans-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+:root{
+  --navy:#111b38;--navy-2:#162144;--navy-3:#0c142c;--ink:#f3f2f2;--ink-soft:#aab1c9;--line:#2a3560;--line-2:#3b4879;--red:#ec3013;
+  --ok:#62d6a0;--warn:#f2b653;--bad:#ff8a75;
+  --sans:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--serif:"Instrument Serif",Georgia,serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--navy);color:var(--ink);font:15px/1.45 var(--sans);-webkit-font-smoothing:antialiased}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+button,input,textarea,select{font:inherit;color:inherit}
+h1,h2,h3,p{margin:0}
+a{color:var(--ink)}
+.hide{display:none!important}
+.soft{color:var(--ink-soft)} .small{font-size:13px} .tiny{font-size:12px}
+.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);font-weight:600}
+.serif{font-family:var(--serif);font-weight:400;letter-spacing:.005em}
+
+/* shell */
+header{display:flex;align-items:center;gap:14px;padding:14px max(20px,env(safe-area-inset-left)) 12px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:auto}
+.brand svg{width:30px;height:30px;display:block}
+.brand b{font-family:var(--serif);font-weight:400;font-size:26px;line-height:1}
+nav{display:flex;gap:2px}
+nav button{white-space:nowrap;background:none;border:0;padding:8px 12px;cursor:pointer;color:var(--ink-soft);font-weight:500;border-bottom:2px solid transparent;position:relative}
+nav button[aria-current="page"]{color:var(--ink);border-bottom-color:var(--red)}
+nav button:hover{color:var(--ink)}
+.badge{display:inline-block;min-width:18px;padding:0 5px;margin-left:6px;background:var(--red);color:#fff;font-size:11px;font-weight:600;line-height:18px;text-align:center}
+@media(max-width:480px){header{gap:6px;padding-left:14px;padding-right:10px}nav button{padding:8px 8px}.brand b{font-size:22px}}
+main{flex:1;width:100%;max-width:1060px;margin:0 auto;padding:18px 20px 32px}
+
+/* controls */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 16px;border:1px solid var(--line-2);background:transparent;cursor:pointer;font-weight:600;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--ink-soft)}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.quiet{border-color:transparent;color:var(--ink-soft);font-weight:500;padding:0 8px}
+.btn.quiet:hover{color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{min-height:34px;padding:0 12px;font-size:13px}
+.in{width:100%;min-height:42px;padding:9px 12px;background:var(--navy-3);border:1px solid var(--line);border-radius:0;outline:0}
+.in:focus{border-color:var(--ink-soft)}
+.in::placeholder{color:#6f7aa3}
+textarea.in{resize:vertical;min-height:66px;line-height:1.4}
+label.f{display:block}
+label.f>span{display:block;margin-bottom:5px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);font-weight:600}
+.row{display:flex;gap:12px;flex-wrap:wrap}.row>*{flex:1 1 180px;min-width:0}
+.stack>*+*{margin-top:14px}
+.card{background:var(--navy-2);border:1px solid var(--line);padding:18px}
+.card h3{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);font-weight:600;margin-bottom:12px}
+
+/* tick boxes echo the JSH square */
+.tick{display:flex;gap:11px;align-items:flex-start;cursor:pointer;user-select:none}
+.tick input{appearance:none;-webkit-appearance:none;flex:none;width:20px;height:20px;margin:1px 0 0;border:1.5px solid var(--ink-soft);background:transparent;cursor:pointer;display:grid;place-items:center}
+.tick input:checked{background:var(--red);border-color:var(--red)}
+.tick input:checked::after{content:"";width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+.tick input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.tick b{font-weight:600;display:block}
+.tick small{display:block;color:var(--ink-soft);font-size:13px}
+
+/* send */
+.send{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:820px){.send{grid-template-columns:1fr}}
+.agent{display:flex;gap:8px;margin-bottom:14px}
+.agent .in{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:transparent;border:1px solid var(--line-2);padding:4px 10px;font-size:13px;cursor:pointer;color:var(--ink-soft)}
+.chip:hover{color:var(--ink);border-color:var(--ink-soft)}
+.drop{border:1.5px dashed var(--line-2);padding:20px 16px;text-align:center;cursor:pointer;background:var(--navy-3)}
+.drop.over{border-color:var(--red);background:#1a1838}
+.drop b{display:block;font-weight:600;margin-bottom:2px}
+.files{list-style:none;margin:10px 0 0;padding:0}
+.files li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.files li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.files li em{font-style:normal;color:var(--ink-soft);font-size:13px;white-space:nowrap}
+.x{background:none;border:0;color:var(--ink-soft);cursor:pointer;font-size:18px;line-height:1;padding:4px 6px}
+.x:hover{color:var(--ink)}
+.summary dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px}
+.summary dt{color:var(--ink-soft);font-size:13px}.summary dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.actions{display:flex;gap:10px;margin-top:16px}.actions .primary{flex:1}
+.note{font-size:13px;color:var(--warn);margin-top:10px}
+
+/* lists */
+.list{border-top:1px solid var(--line)}
+.item{display:grid;grid-template-columns:132px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;padding:14px 4px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;cursor:pointer}
+.item:hover{background:var(--navy-2)}
+.item .who{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .sub{color:var(--ink-soft);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .when{color:var(--ink-soft);font-size:13px;text-align:right;white-space:nowrap}
+.item.unseen .who::before{content:"";display:inline-block;width:8px;height:8px;background:var(--red);margin-right:8px;vertical-align:1px}
+.st{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;white-space:nowrap}
+.st::before{content:"";display:inline-block;width:8px;height:8px;margin-right:7px;background:currentColor}
+.st.delivered,.st.received{color:var(--ok)}.st.failed{color:var(--bad)}.st.sending,.st.queued,.st.receiving{color:var(--warn)}
+.st.sending::before,.st.queued::before,.st.receiving::before{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.st::before{animation:none!important}}
+@media(max-width:560px){.item{grid-template-columns:minmax(0,1fr) auto}.item .st{grid-column:1/-1}}
+.empty{padding:56px 16px;text-align:center;color:var(--ink-soft)}
+.empty .serif{font-size:30px;color:var(--ink);margin-bottom:6px}
+
+/* modal */
+#modal{position:fixed;inset:0;background:rgba(6,10,24,.72);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+#modal:empty{display:none}
+.sheet{background:var(--navy-2);border:1px solid var(--line-2);width:100%;max-width:520px;max-height:calc(100dvh - 32px);overflow:auto;padding:22px}
+.sheet.wide{max-width:900px;height:calc(100dvh - 32px);display:flex;flex-direction:column;padding:14px}
+.sheet h2{font-family:var(--serif);font-weight:400;font-size:28px;line-height:1.1;margin-bottom:6px}
+.sheet .bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.sheet iframe{flex:1;width:100%;border:0;background:#fff;margin-top:10px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:7px 16px;margin-top:14px}
+.kv dt{color:var(--ink-soft);font-size:13px}.kv dd{margin:0;overflow-wrap:anywhere}
+#toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--navy);padding:10px 16px;font-weight:600;z-index:20;max-width:calc(100vw - 32px)}
+.spin{width:18px;height:18px;border:2px solid var(--line-2);border-top-color:var(--ink);border-radius:50%;animation:sp .8s linear infinite;display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* setup */
+.steps{counter-reset:s;list-style:none;margin:0;padding:0}
+.steps li{counter-increment:s;display:grid;grid-template-columns:28px 1fr;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.steps li::before{content:counter(s);width:24px;height:24px;display:grid;place-items:center;border:1.5px solid var(--ink-soft);font-size:12px;font-weight:600}
+.steps li.done::before{content:"";background:var(--ok);border-color:var(--ok)}
+.steps p{color:var(--ink-soft);font-size:13px;margin:2px 0 8px}
+.copy{display:flex;gap:8px}.copy .in{font-size:12px;font-family:ui-monospace,Menlo,Consolas,monospace}
+.auth{max-width:380px;margin:8vh auto 0}
+
+/* printable receipt */
+@media print{
+  body>*:not(#modal){display:none!important}
+  #modal{position:static;background:none;padding:0;display:block}
+  .sheet{border:0;max-width:none;background:#fff;color:#000;padding:0}
+  .sheet *{color:#000!important}.sheet .bar{display:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="#send" aria-label="JSH Fax">
+    <svg viewBox="26 26 48 48" aria-hidden="true"><rect x="30" y="30" width="12" height="12" fill="#f3f2f2"/><rect x="58" y="30" width="12" height="12" fill="#f3f2f2"/><rect x="44" y="44" width="12" height="12" fill="#ec3013"/><rect x="30" y="58" width="12" height="12" fill="#f3f2f2"/><rect x="58" y="58" width="12" height="12" fill="#f3f2f2"/></svg>
+    <b>Fax</b>
+  </a>
+  <nav id="nav" class="hide" aria-label="Sections">
+    <button data-go="send">Send</button>
+    <button data-go="sent">Sent</button>
+    <button data-go="inbox">Inbox<span id="unseen" class="badge hide"></span></button>
+    <button data-go="setup" aria-label="Setup" title="Setup">Setup</button>
+  </nav>
+</header>
+<main id="main"><div class="empty"><span class="spin"></span></div></main>
+<div id="modal"></div>
+<div id="toast" class="hide" role="status"></div>
+<input id="pick" type="file" class="hide" accept="application/pdf,image/jpeg,image/png,image/webp,image/heic,image/heif" multiple>
+<input id="snap" type="file" class="hide" accept="image/*" capture="environment">
+
+<script src="vendor/supabase.js"></script>
+<script>
+"use strict";
+/* ========= config ========= */
+const SB_URL = "https://cfhualtyvccfjxenvkud.supabase.co";
+const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNmaHVhbHR5dmNjZmp4ZW52a3VkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1MTk2NjEsImV4cCI6MjEwODA5NTY2MX0.WOnjua0fxslAfkuHz_O8yKndfq86YDH4KLlqjqtdics";
+const FN = SB_URL + "/functions/v1/fax";
+const AUTH_KEY = "jsh-expenses-auth"; // same login as the other jshinnovations.com tools: sign in once
+const sb = supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: AUTH_KEY, lock: async (_n, _t, fn) => await fn() } });
+const PAGE = 50;
+
+/* ========= helpers ========= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const withTimeout = (p, ms, msg) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(msg)), ms))]);
+function e164(raw) {
+  const s = String(raw || "").trim(); if (!s) return null;
+  if (s.startsWith("+")) { const d = "+" + s.replace(/\D/g, ""); return /^\+[1-9]\d{7,14}$/.test(d) ? d : null; }
+  const d = s.replace(/\D/g, "");
+  if (d.length === 10 && /^[2-9]/.test(d)) return "+1" + d;
+  if (d.length === 11 && d[0] === "1" && /^[2-9]/.test(d.slice(1))) return "+" + d;
+  return null;
+}
+const pretty = (n) => { const m = /^\+1(\d{3})(\d{3})(\d{4})$/.exec(String(n || "")); return m ? `(${m[1]}) ${m[2]}-${m[3]}` : String(n || ""); };
+const fmtWhen = (iso) => { const d = new Date(iso), now = new Date(); const same = d.toDateString() === now.toDateString();
+  return same ? d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : d.toLocaleDateString([], { month: "short", day: "numeric", year: d.getFullYear() === now.getFullYear() ? undefined : "numeric" }); };
+const fmtFull = (iso) => new Date(iso).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+const pagesText = (n) => n ? n + (n === 1 ? " page" : " pages") : "";
+let toastT; function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.remove("hide"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.add("hide"), 3600); }
+const STATUS = { queued: "Sending", sending: "Sending", delivered: "Delivered", failed: "Not delivered", receiving: "Receiving", received: "Received" };
+const busy = (m) => ["queued", "sending", "receiving"].includes(m.status);
+
+async function token() { try { return (await withTimeout(sb.auth.getSession(), 6000, "t")).data.session?.access_token || null; } catch { return null; } }
+async function call(path, { body, form, raw } = {}) {
+  const t = await token();
+  const headers = { apikey: SB_KEY, Authorization: "Bearer " + (t || SB_KEY) };
+  if (body) headers["Content-Type"] = "application/json";
+  const res = await fetch(FN + "/" + path, { method: body || form ? "POST" : "GET", headers, body: form || (body ? JSON.stringify(body) : undefined) });
+  if (raw && res.ok) return res;
+  let j = {}; try { j = await res.json(); } catch {}
+  if (!res.ok || j.error) throw new Error(j.error || `Request failed (${res.status})`);
+  return j;
+}
+
+/* ========= state ========= */
+const S = { session: null, settings: null, status: null, contacts: [], msgs: { out: [], in: [] }, more: { out: false, in: false }, limit: { out: PAGE, in: PAGE }, view: "send",
+  draft: { name: "", number: "", subject: "", message: "", cover: true, branded: true, items: [] }, urls: [] };
+
+/* ========= boot / auth ========= */
+async function boot() {
+  let session = null;
+  try { session = (await withTimeout(sb.auth.getSession(), 8000, "session check timed out")).data.session; } catch (e) { console.warn(e); }
+  S.session = session;
+  sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_OUT") location.reload(); });
+  if (!session) return renderAuth();
+  const { data: adm } = await sb.from("platform_admins").select("user_id").eq("user_id", session.user.id);
+  if (!adm?.length) { $("#main").innerHTML = `<div class="auth card stack"><h2 class="serif" style="font-size:30px">No access</h2><p class="soft">${esc(session.user.email)} isn't set up for JSH Fax.</p><button class="btn" data-act="signout">Sign out</button></div>`; return; }
+  try { await Promise.all([loadStatus(), loadSettings(), loadContacts(), loadMsgs()]); }
+  catch (e) { $("#main").innerHTML = `<div class="empty"><div class="serif">Couldn't load</div><p>${esc(e.message)}</p><p style="margin-top:14px"><button class="btn" onclick="location.reload()">Try again</button></p></div>`; return; }
+  $("#nav").classList.remove("hide");
+  route();
+  setInterval(tick, 4000);
+}
+async function passwordSignIn(email, password) {
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 20000);
+  let res;
+  try { res = await fetch(SB_URL + "/auth/v1/token?grant_type=password", { method: "POST", headers: { apikey: SB_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ email, password }), signal: ctl.signal }); }
+  catch (e) { throw new Error(e.name === "AbortError" ? "Sign-in timed out. Try again." : "Couldn't reach the server."); }
+  finally { clearTimeout(t); }
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(/invalid/i.test(j.error_description || j.msg || "") ? "Wrong email or password." : (j.error_description || j.msg || j.message || `Sign-in failed (${res.status})`));
+  j.expires_at = j.expires_at || Math.floor(Date.now() / 1000) + (j.expires_in || 3600);
+  localStorage.setItem(AUTH_KEY, JSON.stringify(j));
+}
+function renderAuth() {
+  $("#main").innerHTML = `<div class="auth card"><div class="eyebrow">Jaggars Software Holdings</div><h2 class="serif" style="font-size:34px;margin:6px 0 4px">Sign in</h2>
+    <p class="soft small" style="margin-bottom:16px">Same login as JSH Expenses.</p>
+    <form id="authForm" class="stack">
+      <label class="f"><span>Email</span><input class="in" name="email" type="email" autocomplete="username" required></label>
+      <label class="f"><span>Password</span><input class="in" name="password" type="password" autocomplete="current-password" required></label>
+      <button class="btn primary" style="width:100%">Sign in</button>
+      <p class="small" id="authErr" style="color:var(--bad)" role="alert"></p>
+    </form></div>`;
+  $("#authForm").onsubmit = async (ev) => {
+    ev.preventDefault();
+    const f = Object.fromEntries(new FormData(ev.target)); const btn = ev.target.querySelector("button"); btn.disabled = true; $("#authErr").textContent = "";
+    try { await passwordSignIn(f.email.trim(), f.password); location.reload(); }
+    catch (e) { $("#authErr").textContent = e.message; btn.disabled = false; }
+  };
+}
+
+/* ========= data ========= */
+async function loadStatus() { S.status = await call("status"); }
+async function loadSettings() {
+  const { data, error } = await sb.from("fax_settings").select("fax_number,connection_id,jsh_name,personal_name,notify_email,notify_from,notify_outbound,attach_pdf,retention_days").single();
+  if (error) throw new Error("Fax isn't installed on the database yet."); S.settings = data;
+}
+async function loadContacts() { const { data } = await sb.from("fax_contacts").select("*").order("last_used_at", { ascending: false, nullsFirst: false }).limit(500); S.contacts = data || []; }
+async function loadMsgs() {
+  const get = async (dir) => { const { data, error } = await sb.from("fax_messages").select("*").eq("direction", dir).order("created_at", { ascending: false }).limit(S.limit[dir] + 1);
+    if (error) throw error; S.more[dir] = data.length > S.limit[dir]; S.msgs[dir] = data.slice(0, S.limit[dir]); };
+  await Promise.all([get("out"), get("in")]);
+  const n = S.msgs.in.filter((m) => m.status === "received" && !m.seen_at).length;
+  const b = $("#unseen"); b.textContent = n; b.classList.toggle("hide", !n);
+}
+let tickN = 0, ticking = false;
+async function tick() {
+  if (ticking || document.hidden || !S.status) return;
+  const live = [...S.msgs.out, ...S.msgs.in].some(busy);
+  if (!live && ++tickN % 12) return; // idle: look for new faxes about every 48 seconds
+  ticking = true;
+  try { const before = JSON.stringify(S.msgs); await loadMsgs(); if (before !== JSON.stringify(S.msgs) && (S.view === "sent" || S.view === "inbox") && !$("#modal").innerHTML) render(); }
+  catch {} finally { ticking = false; }
+}
+
+/* ========= routing ========= */
+function route() {
+  const [v, id] = location.hash.slice(1).split("/");
+  S.view = ["send", "sent", "inbox", "setup"].includes(v) ? v : "send";
+  if (!S.status.ready && !["setup"].includes(S.view) && !v) S.view = "setup";
+  render();
+  if (id && (S.view === "sent" || S.view === "inbox")) { const m = [...S.msgs.out, ...S.msgs.in].find((x) => x.id === id); if (m) openMsg(m); }
+}
+addEventListener("hashchange", () => { if (S.status) { closeModal(); route(); } });
+function render() {
+  $$("#nav button").forEach((b) => b.toggleAttribute("aria-current", false));
+  const cur = $(`#nav button[data-go="${S.view}"]`); if (cur) cur.setAttribute("aria-current", "page");
+  ({ send: renderSend, sent: () => renderList("out"), inbox: () => renderList("in"), setup: renderSetup })[S.view]();
+}
+
+/* ========= send ========= */
+function renderSend() {
+  const d = S.draft, st = S.settings;
+  if (!S.status.ready) {
+    $("#main").innerHTML = `<div class="empty"><div class="serif">One-time setup first</div><p>Connect your fax line and you're ready to send.</p><p style="margin-top:16px"><a class="btn primary" href="#setup">Open Setup</a></p></div>`; return;
+  }
+  const recent = S.contacts.slice(0, 5);
+  $("#main").innerHTML = `
+  ${S.status.has.assistant ? `<form class="agent" id="agent"><input class="in" id="agentText" autocomplete="off" placeholder="Tell me who it's for and what it's about, e.g. &quot;General RV service, slide-out warranty claim, personal&quot;" aria-label="Describe the fax"><button class="btn">Fill in</button></form>` : ""}
+  <div class="send">
+    <div class="stack">
+      <div class="card stack">
+        <h3>To</h3>
+        <div class="row">
+          <label class="f"><span>Name</span><input class="in" id="fName" list="contactList" autocomplete="off" value="${esc(d.name)}" placeholder="Person or office"></label>
+          <label class="f"><span>Fax number</span><input class="in" id="fNumber" inputmode="tel" autocomplete="off" value="${esc(pretty(e164(d.number)) || d.number)}" placeholder="(555) 555-5555"></label>
+        </div>
+        <datalist id="contactList">${S.contacts.map((c) => `<option value="${esc(c.name)}">${esc(pretty(c.fax_number))}</option>`).join("")}</datalist>
+        ${recent.length ? `<div class="chips" style="margin-top:8px">${recent.map((c) => `<button type="button" class="chip" data-contact="${esc(c.id)}">${esc(c.name)}</button>`).join("")}</div>` : ""}
+      </div>
+      <div class="card">
+        <h3>Document</h3>
+        <div class="drop" id="drop" role="button" tabindex="0"><b>Drop a PDF or photo here</b><span class="soft small">or tap to choose a file</span>
+          <div style="margin-top:10px"><button type="button" class="btn sm" data-act="snap">Take a photo</button></div></div>
+        <ul class="files" id="files"></ul>
+      </div>
+    </div>
+    <div class="stack">
+    <div class="card stack">
+      <label class="tick"><input type="checkbox" id="fCover" ${d.cover ? "checked" : ""}><span><b>Cover sheet</b><small>A first page with who it's for and your note.</small></span></label>
+      <div id="coverFields" class="stack ${d.cover ? "" : "hide"}">
+        <label class="f"><span>Re</span><input class="in" id="fSubject" maxlength="140" value="${esc(d.subject)}" placeholder="What this is about"></label>
+        <label class="f"><span>Message</span><textarea class="in" id="fMessage" maxlength="900" placeholder="Optional note to the recipient">${esc(d.message)}</textarea></label>
+      </div>
+    </div>
+    <div class="card summary">
+      <h3>Going out as</h3>
+      <label class="tick"><input type="checkbox" id="fBrand" ${d.branded ? "checked" : ""}><span><b>JSH brand</b><small id="brandHelp"></small></span></label>
+      <dl style="margin-top:16px" id="sum"></dl>
+      <div class="note hide" id="warn"></div>
+      <div class="actions"><button class="btn" data-act="preview">Preview</button><button class="btn primary" data-act="send" id="sendBtn">Send fax</button></div>
+      <p class="tiny soft" style="margin-top:10px">Stored encrypted. Deleted automatically after ${st.retention_days ? st.retention_days + " days" : "you delete it"}.</p>
+    </div>
+    </div>
+  </div>`;
+  const sync = () => {
+    d.name = $("#fName").value.trim(); d.number = $("#fNumber").value.trim(); d.cover = $("#fCover").checked; d.branded = $("#fBrand").checked;
+    d.subject = $("#fSubject").value.trim(); d.message = $("#fMessage").value;
+    $("#coverFields").classList.toggle("hide", !d.cover);
+    paintSummary();
+  };
+  $$("#main input, #main textarea").forEach((el) => el.addEventListener("input", sync));
+  $("#fName").addEventListener("change", () => { // picked a saved contact by name: bring its number and its usual brand choice
+    const c = S.contacts.find((x) => x.name.toLowerCase() === $("#fName").value.trim().toLowerCase());
+    if (c) { $("#fNumber").value = pretty(c.fax_number); $("#fBrand").checked = c.default_branded; sync(); }
+  });
+  $("#fNumber").addEventListener("blur", () => { const n = e164($("#fNumber").value); if (n) { $("#fNumber").value = pretty(n);
+    const c = S.contacts.find((x) => x.fax_number === n); if (c && !$("#fName").value.trim()) { $("#fName").value = c.name; $("#fBrand").checked = c.default_branded; } sync(); } });
+  const drop = $("#drop");
+  drop.onclick = (e) => { if (!e.target.closest("[data-act]")) $("#pick").click(); };
+  drop.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("#pick").click(); } };
+  drop.ondragover = (e) => { e.preventDefault(); drop.classList.add("over"); };
+  drop.ondragleave = () => drop.classList.remove("over");
+  drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove("over"); addFiles(e.dataTransfer.files); };
+  if ($("#agent")) $("#agent").onsubmit = assist;
+  paintFiles(); paintSummary();
+}
+function paintFiles() {
+  const ul = $("#files"); if (!ul) return;
+  ul.innerHTML = S.draft.items.map((it, i) => `<li><span>${esc(it.name)}</span><em>${it.kind === "pdf" ? pagesText(it.pages) : "photo"}</em><button class="x" data-rm="${i}" aria-label="Remove ${esc(it.name)}">&times;</button></li>`).join("");
+}
+function docPages() { return S.draft.items.reduce((n, it) => n + (it.pages || 1), 0); }
+function paintSummary() {
+  const d = S.draft, st = S.settings; if (!$("#sum")) return;
+  const total = docPages() + (d.cover ? 1 : 0), num = e164(d.number);
+  $("#brandHelp").textContent = d.branded ? `Sent from ${st.jsh_name}, with the JSH cover sheet.` : `Personal: sent from ${st.personal_name}. No JSH anywhere.`;
+  $("#sum").innerHTML = `
+    <dt>To</dt><dd>${esc(d.name || "—")}${num ? `<br><span class="soft">${esc(pretty(num))}</span>` : d.number ? `<br><span style="color:var(--bad)">Check the fax number</span>` : ""}</dd>
+    <dt>From</dt><dd>${esc(d.branded ? st.jsh_name : st.personal_name)}<br><span class="soft">${esc(pretty(st.fax_number))}</span></dd>
+    <dt>Pages</dt><dd>${S.draft.items.length ? total + (d.cover ? " (with cover)" : "") : "Add a document"}</dd>`;
+  $("#sendBtn").textContent = total && S.draft.items.length ? `Send fax · ${pagesText(total)}` : "Send fax";
+}
+
+/* ----- documents ----- */
+let libs;
+function loadLibs() {
+  if (!libs) libs = (async () => {
+    const add = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => no(new Error("Couldn't load " + src)); document.head.appendChild(s); });
+    await add("vendor/pdf-lib.min.js"); await add("vendor/fontkit.umd.min.js"); await add("faxdoc.js?v=1");
+    const font = async (f) => { const r = await fetch("fonts/" + f); if (!r.ok) throw new Error("Couldn't load fonts"); return r.arrayBuffer(); };
+    const [serif, sans, bold] = await Promise.all([font("instrument-serif-latin-400-normal.woff"), font("instrument-sans-latin-400-normal.woff"), font("instrument-sans-latin-600-normal.woff")]);
+    return { fonts: { serif, sans, bold } };
+  })().catch((e) => { libs = null; throw e; });
+  return libs;
+}
+async function photoToJpeg(file) {
+  let bmp;
+  try { bmp = await createImageBitmap(file, { imageOrientation: "from-image" }); }
+  catch { throw new Error(`${file.name} isn't a photo format this browser can read. Try a JPEG or PDF.`); }
+  const max = 2200, k = Math.min(1, max / Math.max(bmp.width, bmp.height)); // fax is ~200 dpi: more pixels only slow the upload
+  const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height); bmp.close?.();
+  const blob = await new Promise((ok) => c.toBlob(ok, "image/jpeg", 0.85));
+  return new Uint8Array(await blob.arrayBuffer());
+}
+async function addFiles(list) {
+  const files = [...(list || [])]; if (!files.length) return;
+  try {
+    await loadLibs();
+    for (const f of files) {
+      if (f.size > 20 * 1024 * 1024) { toast(`${f.name} is over 20 MB.`); continue; }
+      const isPdf = f.type === "application/pdf" || /\.pdf$/i.test(f.name);
+      if (isPdf) {
+        const bytes = new Uint8Array(await f.arrayBuffer());
+        let pages;
+        try { pages = (await PDFLib.PDFDocument.load(bytes)).getPageCount(); }
+        catch (e) { toast(/encrypt/i.test(e.message) ? `${f.name} is password-protected. Remove the password first.` : `${f.name} couldn't be read as a PDF.`); continue; }
+        S.draft.items.push({ kind: "pdf", name: f.name, bytes, pages });
+      } else if (/^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif)$/i.test(f.name)) {
+        S.draft.items.push({ kind: "image", type: "jpg", name: f.name || "Photo", bytes: await photoToJpeg(f), pages: 1 });
+      } else toast(`${f.name}: use a PDF or a photo.`);
+    }
+  } catch (e) { toast(e.message); }
+  paintFiles(); paintSummary();
+}
+$("#pick").onchange = (e) => { addFiles(e.target.files); e.target.value = ""; };
+$("#snap").onchange = (e) => { addFiles(e.target.files); e.target.value = ""; };
+
+async function buildDraft() {
+  const d = S.draft, st = S.settings;
+  if (!d.items.length) throw new Error("Add a document first.");
+  const to = e164(d.number); if (!to) throw new Error("Enter the fax number: 10 digits, or start with + for international.");
+  if (to === st.fax_number) throw new Error("That's your own fax number.");
+  const { fonts } = await loadLibs();
+  const out = await FaxDoc.build({ PDFLib, fontkit, fonts, items: d.items, cover: d.cover, branded: d.branded,
+    from: { name: st.personal_name, org: st.jsh_name, fax: st.fax_number }, to: { name: d.name, fax: to }, subject: d.subject, message: d.message });
+  if (out.bytes.length > 20 * 1024 * 1024) throw new Error("This fax is over 20 MB. Send fewer pages at a time.");
+  return { ...out, to };
+}
+function blobUrl(bytes) { const u = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" })); S.urls.push(u); return u; }
+function viewer(title, url, extra = "") {
+  $("#modal").innerHTML = `<div class="sheet wide" role="dialog" aria-label="${esc(title)}"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="margin-right:auto">${esc(title)}</b>${extra}
+    <a class="btn sm" href="${url}" target="_blank" rel="noopener">Open full screen</a><a class="btn sm" href="${url}" download="${esc(title.replace(/[^\w .-]+/g, " ").trim() || "fax")}.pdf">Download</a><button class="btn sm" data-act="close">Close</button></div>
+    <iframe src="${url}#view=FitH" title="${esc(title)}"></iframe></div>`;
+}
+async function preview() {
+  try { const b = await working("preview", buildDraft); if (b.warnings.length) toast(b.warnings[0]); viewer("Preview: exactly what will be sent", blobUrl(b.bytes)); }
+  catch (e) { toast(e.message); }
+}
+async function working(act, fn) {
+  const btn = $(`[data-act="${act}"]`); const label = btn?.innerHTML; if (btn) { btn.disabled = true; btn.innerHTML = `<span class="spin"></span>`; }
+  try { return await fn(); } finally { if (btn && btn.isConnected) { btn.disabled = false; btn.innerHTML = label; } }
+}
+let pending = null;
+async function confirmSend() {
+  try {
+    const b = await working("send", buildDraft); pending = b; const d = S.draft, st = S.settings;
+    $("#modal").innerHTML = `<div class="sheet" role="dialog" aria-label="Confirm fax"><div class="eyebrow">Ready to send</div><h2>${esc(pagesText(b.pages))} to ${esc(d.name || pretty(b.to))}</h2>
+      <dl class="kv"><dt>Fax number</dt><dd><b>${esc(pretty(b.to))}</b></dd><dt>From</dt><dd>${esc(d.branded ? st.jsh_name + " (JSH brand)" : st.personal_name + " (personal, no JSH brand)")}</dd>
+      ${d.cover && d.subject ? `<dt>Re</dt><dd>${esc(d.subject)}</dd>` : ""}</dl>
+      ${b.warnings.map((w) => `<p class="note">${esc(w)}</p>`).join("")}
+      <p class="soft small" style="margin-top:12px">A fax can't be recalled once it starts. Check the number.</p>
+      <div class="bar"><button class="btn primary" data-act="go" style="flex:1">Send now</button><button class="btn" data-act="close">Back</button></div></div>`;
+  } catch (e) { toast(e.message); }
+}
+async function go() {
+  const b = pending, d = S.draft; if (!b) return;
+  try {
+    await working("go", async () => {
+      const form = new FormData();
+      form.set("file", new File([b.bytes], "fax.pdf", { type: "application/pdf" }));
+      form.set("to", b.to); form.set("name", d.name); form.set("subject", d.cover ? d.subject : ""); form.set("branded", d.branded ? "1" : "0"); form.set("cover", d.cover ? "1" : "0"); form.set("pages", String(b.pages));
+      await call("send", { form });
+    });
+    pending = null; S.draft = { name: "", number: "", subject: "", message: "", cover: true, branded: true, items: [] };
+    closeModal(); toast("On its way."); await Promise.all([loadMsgs(), loadContacts()]); location.hash = "#sent";
+  } catch (e) { closeModal(); toast(e.message); await loadMsgs().catch(() => {}); }
+}
+async function assist(ev) {
+  ev.preventDefault(); const text = $("#agentText").value.trim(); if (!text) return;
+  const btn = ev.target.querySelector("button"); btn.disabled = true; btn.innerHTML = `<span class="spin"></span>`;
+  try {
+    const r = await call("assist", { body: { text } }); const d = S.draft;
+    if (r.name) d.name = r.name; if (r.fax_number) d.number = r.fax_number; if (r.subject) d.subject = r.subject; if (r.message) d.message = r.message;
+    if (r.send_as_jsh === "yes") d.branded = true; else if (r.send_as_jsh === "no") d.branded = false;
+    if (r.subject || r.message) d.cover = true;
+    renderSend(); toast(r.fax_number ? "Filled in. Check it over." : "Filled in. Add the fax number.");
+  } catch (e) { toast(e.message); btn.disabled = false; btn.textContent = "Fill in"; }
+}
+
+/* ========= lists ========= */
+function renderList(dir) {
+  const rows = S.msgs[dir];
+  if (!rows.length) {
+    $("#main").innerHTML = dir === "out"
+      ? `<div class="empty"><div class="serif">Nothing sent yet</div><p>Faxes you send show up here with their delivery status.</p></div>`
+      : `<div class="empty"><div class="serif">No faxes received</div><p>${S.settings.fax_number ? `Anything faxed to ${esc(pretty(S.settings.fax_number))} lands here, and you get an email.` : "Connect your fax line in Setup to receive faxes."}</p></div>`;
+    return;
+  }
+  $("#main").innerHTML = `<div class="list">${rows.map((m) => {
+    const who = m.party_name || pretty(dir === "out" ? m.to_number : m.from_number) || "Unknown sender";
+    const sub = m.status === "failed" ? (m.failure_reason || "Not delivered") : dir === "in" ? (m.summary || m.subject || pretty(m.from_number)) : [m.subject, pretty(m.to_number)].filter(Boolean).join(" · ");
+    return `<button class="item ${dir === "in" && m.status === "received" && !m.seen_at ? "unseen" : ""}" data-open="${m.id}">
+      <span class="st ${m.status}">${STATUS[m.status]}</span>
+      <span style="min-width:0"><span class="who" style="display:block">${esc(who)}${dir === "out" && !m.branded ? ` <span class="soft tiny" style="font-weight:400">· personal</span>` : ""}</span><span class="sub" style="display:block">${esc(sub)}</span></span>
+      <span class="when">${esc(fmtWhen(m.created_at))}<br>${esc(pagesText(m.pages))}</span></button>`;
+  }).join("")}</div>${S.more[dir] ? `<p style="text-align:center;margin-top:16px"><button class="btn" data-more="${dir}">Show older</button></p>` : ""}`;
+}
+function openMsg(m) {
+  const out = m.direction === "out";
+  if (!out && m.status === "received" && !m.seen_at) { m.seen_at = new Date().toISOString(); sb.from("fax_messages").update({ seen_at: m.seen_at }).eq("id", m.id).then(() => loadMsgs().catch(() => {})); }
+  const who = m.party_name || pretty(out ? m.to_number : m.from_number) || "Unknown sender";
+  const hasFile = !!m.storage_path;
+  $("#modal").innerHTML = `<div class="sheet" role="dialog" aria-label="Fax details"><span class="st ${m.status}">${STATUS[m.status]}</span>
+    <h2 style="margin-top:8px">${esc(who)}</h2>
+    ${m.status === "failed" ? `<p style="color:var(--bad)">${esc(m.failure_reason || "Not delivered.")}</p>` : m.summary ? `<p class="soft">${esc(m.summary)}</p>` : ""}
+    <dl class="kv">
+      <dt>${out ? "To" : "From"}</dt><dd>${esc(pretty(out ? m.to_number : m.from_number) || "Unknown")}</dd>
+      ${m.subject ? `<dt>${out ? "Re" : "About"}</dt><dd>${esc(m.subject)}</dd>` : ""}
+      ${out ? `<dt>Sent as</dt><dd>${esc(m.branded ? S.settings.jsh_name + " (JSH brand)" : S.settings.personal_name + " (personal)")}</dd>` : ""}
+      <dt>Pages</dt><dd>${esc(m.pages || "—")}</dd>
+      <dt>${out ? "Started" : "Arrived"}</dt><dd>${esc(fmtFull(m.created_at))}</dd>
+      ${out && m.delivered_at ? `<dt>Delivered</dt><dd>${esc(fmtFull(m.delivered_at))}</dd>` : ""}
+      <dt>Document</dt><dd>${hasFile ? "Stored encrypted" : m.purged_at ? "Deleted " + esc(fmtFull(m.purged_at)) : "Not stored"}</dd>
+    </dl>
+    <div class="bar">
+      ${hasFile ? `<button class="btn primary" data-act="view" data-id="${m.id}">View document</button>` : ""}
+      ${out && m.status === "failed" && hasFile ? `<button class="btn" data-act="retry" data-id="${m.id}">Try again</button>` : ""}
+      ${out && m.status === "delivered" ? `<button class="btn" data-act="receipt" data-id="${m.id}">Receipt</button>` : ""}
+      ${!out && m.from_number ? `<button class="btn" data-act="reply" data-id="${m.id}">Reply by fax</button>` : ""}
+      ${!busy(m) ? `<button class="btn quiet" data-act="del" data-id="${m.id}">Delete</button>` : ""}
+      <button class="btn quiet" data-act="close" style="margin-left:auto">Close</button>
+    </div></div>`;
+}
+const findMsg = (id) => [...S.msgs.out, ...S.msgs.in].find((x) => x.id === id);
+async function viewDoc(id) {
+  const m = findMsg(id);
+  try { const res = await working("view", () => call("file?id=" + encodeURIComponent(id), { raw: true })); const bytes = new Uint8Array(await res.arrayBuffer());
+    viewer(`Fax ${m.direction === "out" ? "to" : "from"} ${m.party_name || pretty(m.direction === "out" ? m.to_number : m.from_number)}`, blobUrl(bytes)); }
+  catch (e) { toast(e.message); }
+}
+function receipt(id) {
+  const m = findMsg(id), st = S.settings;
+  $("#modal").innerHTML = `<div class="sheet" role="dialog" aria-label="Delivery receipt"><div class="eyebrow">Fax delivery receipt</div><h2>Delivered</h2>
+    <dl class="kv"><dt>To</dt><dd>${esc([m.party_name, pretty(m.to_number)].filter(Boolean).join(" · "))}</dd>
+    <dt>From</dt><dd>${esc((m.branded ? st.jsh_name : st.personal_name) + " · " + pretty(m.from_number))}</dd>
+    ${m.subject ? `<dt>Re</dt><dd>${esc(m.subject)}</dd>` : ""}
+    <dt>Pages</dt><dd>${esc(m.pages)} confirmed by the receiving machine</dd>
+    <dt>Sent</dt><dd>${esc(fmtFull(m.created_at))}</dd><dt>Delivered</dt><dd>${esc(fmtFull(m.delivered_at || m.updated_at))}</dd>
+    <dt>Reference</dt><dd class="tiny">${esc(m.telnyx_fax_id || m.id)}</dd></dl>
+    <div class="bar"><button class="btn primary" onclick="print()">Print or save as PDF</button><button class="btn" data-act="close">Close</button></div></div>`;
+}
+function closeModal() { $("#modal").innerHTML = ""; S.urls.splice(0).forEach((u) => URL.revokeObjectURL(u)); if (/\//.test(location.hash)) history.replaceState(null, "", "#" + S.view); }
+
+/* ========= setup ========= */
+function renderSetup() {
+  const st = S.settings, has = S.status.has;
+  const done = (ok) => ok ? "done" : "";
+  $("#main").innerHTML = `<div style="max-width:720px;margin:0 auto" class="stack">
+    <div><div class="eyebrow">${S.status.ready ? "Setup" : "One-time setup"}</div><h1 class="serif" style="font-size:38px;line-height:1.1;margin-top:4px">${S.status.ready ? "Your fax line is connected." : "Connect your fax line."}</h1>
+    ${S.status.ready ? "" : `<p class="soft" style="margin-top:6px">About ten minutes, once. The fax carrier is Telnyx: pay per page, about a dollar a month for the number.</p>`}</div>
+    <form id="setupForm" class="stack">
+    <div class="card"><h3>Fax line</h3><ol class="steps">
+      <li class="${done(has.carrier_key)}"><div><b>Create the carrier account and an API key</b><p>At <a href="https://telnyx.com/sign-up" target="_blank" rel="noopener">telnyx.com</a>, sign up, verify the account, then create an API key (Account Settings, Keys &amp; Credentials). Paste it here: it goes straight into the encrypted vault and is never shown again.</p>
+        <input class="in" id="kApi" type="password" autocomplete="off" placeholder="${has.carrier_key ? "Saved. Paste a new key to replace it" : "API key (starts with KEY…)"}"></div></li>
+      <li class="${done(st.connection_id)}"><div><b>Create a Fax Application</b><p>In the Telnyx portal: Programmable Fax, Add New App. For "Send a webhook to the URL", paste this address:</p>
+        <div class="copy"><input class="in" id="hookUrl" readonly value="${esc(S.status.hook_url)}"><button type="button" class="btn sm" data-act="copyhook">Copy</button></div>
+        <p style="margin-top:10px">Then paste the new application's ID:</p><input class="in" id="sConn" value="${esc(st.connection_id || "")}" placeholder="Fax Application ID" autocomplete="off"></div></li>
+      <li class="${done(st.fax_number)}"><div><b>Get your fax number</b><p>Numbers, Search &amp; Buy: pick a local number, then assign it to the Fax Application. Add an Outbound Voice Profile that includes the Fax Application (needed to send).</p>
+        <input class="in" id="sNum" inputmode="tel" value="${esc(pretty(st.fax_number) || "")}" placeholder="Your new fax number" autocomplete="off"></div></li>
+      <li class="${done(has.signing_key)}"><div><b>Lock the door</b><p>Account Settings, Keys &amp; Credentials, Public Key. With it, JSH Fax rejects anything that isn't cryptographically signed by the carrier.</p>
+        <input class="in" id="kPub" type="password" autocomplete="off" placeholder="${has.signing_key ? "Saved. Paste a new key to replace it" : "Public key"}"></div></li>
+    </ol></div>
+    <div class="card stack"><h3>Who it's from</h3>
+      <div class="row"><label class="f"><span>With the JSH brand ticked</span><input class="in" id="sJsh" value="${esc(st.jsh_name)}" required maxlength="80"></label>
+      <label class="f"><span>Personal (unticked)</span><input class="in" id="sMe" value="${esc(st.personal_name)}" required maxlength="80"></label></div></div>
+    <div class="card stack"><h3>Email notices</h3>
+      <div class="row"><label class="f"><span>Send notices to</span><input class="in" id="sTo" type="email" value="${esc(st.notify_email || "")}"></label>
+      <label class="f"><span>Sent from</span><input class="in" id="sFrom" value="${esc(st.notify_from)}" required></label></div>
+      <label class="tick"><input type="checkbox" id="sOut" ${st.notify_outbound ? "checked" : ""}><span><b>Delivery receipts</b><small>Email me when a fax I sent is delivered or fails.</small></span></label>
+      <label class="tick"><input type="checkbox" id="sAttach" ${st.attach_pdf ? "checked" : ""}><span><b>Attach received faxes to the email</b><small>Off is safer: email isn't encrypted. Off, you get a summary and a link to open it here.</small></span></label>
+      <div><button type="button" class="btn sm" data-act="testemail">Send a test notice</button> ${has.email ? "" : `<span class="small" style="color:var(--warn)">No email key on file yet.</span>`}</div></div>
+    <div class="card stack"><h3>Privacy</h3>
+      <label class="f" style="max-width:260px"><span>Delete documents after (days)</span><input class="in" id="sKeep" type="number" min="0" max="3650" value="${esc(st.retention_days)}" required></label>
+      <p class="soft small">Every document is encrypted before it's stored and removed after this many days (0 keeps them until you delete them). The log line stays: who, when, pages, delivered or not. Received faxes are removed from the carrier once your copy is safe. The phone-line leg of any fax can't be encrypted; that's how fax works.</p></div>
+    <div style="display:flex;gap:10px;align-items:center"><button class="btn primary" style="min-width:160px">Save</button><button type="button" class="btn quiet" data-act="signout" style="margin-left:auto">Sign out</button></div>
+    </form></div>`;
+  $("#setupForm").onsubmit = saveSetup;
+}
+async function saveSetup(ev) {
+  ev.preventDefault(); const btn = ev.target.querySelector("button.primary"); btn.disabled = true;
+  try {
+    const numRaw = $("#sNum").value.trim(); const num = numRaw ? e164(numRaw) : null;
+    if (numRaw && !num) throw new Error("The fax number doesn't look right.");
+    for (const [id, name] of [["kApi", "telnyx_api_key"], ["kPub", "telnyx_public_key"]]) {
+      const v = $("#" + id).value.trim(); if (v) { const { error } = await sb.rpc("fax_set_secret", { p_name: name, p_value: v }); if (error) throw new Error(error.message); }
+    }
+    const patch = { fax_number: num, connection_id: $("#sConn").value.trim() || null, jsh_name: $("#sJsh").value.trim(), personal_name: $("#sMe").value.trim(),
+      notify_email: $("#sTo").value.trim() || null, notify_from: $("#sFrom").value.trim(), notify_outbound: $("#sOut").checked, attach_pdf: $("#sAttach").checked, retention_days: Math.max(0, parseInt($("#sKeep").value, 10) || 0) };
+    const { error } = await sb.from("fax_settings").update(patch).eq("id", true); if (error) throw new Error(error.message);
+    await Promise.all([loadSettings(), loadStatus()]); renderSetup(); toast(S.status.ready ? "Saved. Your fax line is connected." : "Saved.");
+  } catch (e) { toast(e.message); btn.disabled = false; }
+}
+
+/* ========= actions ========= */
+document.addEventListener("click", async (ev) => {
+  const t = ev.target.closest("[data-go],[data-act],[data-open],[data-rm],[data-contact],[data-more]");
+  if (!t) { if (ev.target.id === "modal") closeModal(); return; }
+  if (t.dataset.go) { location.hash = "#" + t.dataset.go; return; }
+  if (t.dataset.open) { const m = findMsg(t.dataset.open); if (m) openMsg(m); return; }
+  if (t.dataset.rm) { S.draft.items.splice(+t.dataset.rm, 1); paintFiles(); paintSummary(); return; }
+  if (t.dataset.more) { S.limit[t.dataset.more] += PAGE; await loadMsgs(); render(); return; }
+  if (t.dataset.contact) { const c = S.contacts.find((x) => x.id === t.dataset.contact); if (c) { Object.assign(S.draft, { name: c.name, number: c.fax_number, branded: c.default_branded }); renderSend(); } return; }
+  const id = t.dataset.id;
+  switch (t.dataset.act) {
+    case "close": closeModal(); break;
+    case "signout": await sb.auth.signOut().catch(() => {}); localStorage.removeItem(AUTH_KEY); location.reload(); break;
+    case "snap": $("#snap").click(); break;
+    case "preview": preview(); break;
+    case "send": confirmSend(); break;
+    case "go": go(); break;
+    case "view": viewDoc(id); break;
+    case "receipt": receipt(id); break;
+    case "reply": { const m = findMsg(id); S.draft = { ...S.draft, name: m.party_name || "", number: m.from_number, subject: m.subject ? "Re: " + m.subject : "" }; closeModal(); location.hash = "#send"; if (S.view === "send") renderSend(); break; }
+    case "retry": try { await working("retry", () => call("retry", { body: { id } })); closeModal(); toast("Sending again."); await loadMsgs(); render(); } catch (e) { toast(e.message); await loadMsgs().catch(() => {}); } break;
+    case "del": if (!t.dataset.sure) { t.dataset.sure = "1"; t.textContent = "Delete for good?"; t.style.color = "var(--bad)"; break; }
+      try { await call("delete", { body: { id } }); closeModal(); await loadMsgs(); render(); toast("Deleted."); } catch (e) { toast(e.message); } break;
+    case "copyhook": try { await navigator.clipboard.writeText($("#hookUrl").value); toast("Copied."); } catch { $("#hookUrl").select(); toast("Press Ctrl+C to copy."); } break;
+    case "testemail": try { await working("testemail", () => call("test-email", { body: {} })); toast("Test sent to " + (S.settings.notify_email || "")); } catch (e) { toast("Email didn't send: " + e.message); } break;
+  }
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("#modal").innerHTML) closeModal(); });
+boot();
+</script>
+</body>
+</html>

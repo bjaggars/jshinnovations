@@ -13,3 +13,12 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   Cache-Control: no-cache
+
+/fax/*
+  X-Robots-Tag: noindex, nofollow
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Cache-Control: no-cache
+  Permissions-Policy: geolocation=(), microphone=(), payment=(), usb=()
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://cfhualtyvccfjxenvkud.supabase.co wss://cfhualtyvccfjxenvkud.supabase.co; frame-src blob:; object-src blob:; worker-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
